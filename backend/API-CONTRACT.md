@@ -2,55 +2,62 @@
 
 ## Status
 
-This repository now contains a relational SQLite schema and a SUPY domain module scaffold. **The API is not live yet.** No registration, login, course upload, or learner data endpoint is deployed. The production Vercel target currently serves the static frontend only.
-
-The intended production backend remains SUPY. Do not silently substitute a Node/Python service and label it SUPY.
+The SQLite schema and SUPY domain source scaffold are versioned in this repository. **The HTTP API is not live.** Vercel currently serves the static frontend only. The intended backend remains SUPY; do not silently replace it with a Node/Python server and label that service SUPY.
 
 ## Data model
 
-The initial SQLite migration defines users with learner/instructor/admin roles, categories, instructor-owned courses, ordered lessons, enrollments, lesson progress, and revocable sessions. Session tokens are stored as hashes, never raw tokens. Prices are integer minor units (for EGP, piastres).
+- users: learner, instructor, and admin identities.
+- categories, courses, lessons: course catalog and ordered learning content.
+- enrollments, lesson_progress: learner access and progress.
+- sessions: revocable session records storing token hashes.
+- course_reviews: one review per enrolled learner/course; rating 1–5; database trigger checks enrollment.
+- audit_events: actor/action/resource trail; actor deletion preserves the event with a null actor.
+- password_reset_tokens: unique token hashes with expiry and consumption timestamps; raw reset tokens must never be stored.
+
+Apply migrations in ascending order: 001_initial_schema.sql, then 002_learning_operations.sql.
+
+Run schema tests from repository root: python -m unittest discover -s backend/tests -v
 
 ## Planned HTTP API
 
-All endpoints are versioned under `/api/v1`.
+All routes are versioned under /api/v1.
 
 | Method | Route | Access | Purpose |
 |---|---|---|---|
-| GET | `/health` | Public | Runtime and service health |
-| GET | `/catalog` | Public | Published courses with pagination/filtering |
-| GET | `/catalog/:slug` | Public | Published course and ordered lessons |
-| POST | `/auth/register` | Public | Register learner |
-| POST | `/auth/login` | Public | Create session |
-| POST | `/auth/logout` | Learner | Revoke current session |
-| GET | `/learners/me` | Learner | Current profile |
-| GET | `/learners/me/enrollments` | Learner | Enrolled courses and progress |
-| PUT | `/learners/me/progress/:lessonId` | Learner | Update own lesson progress |
-| POST | `/instructor/courses` | Instructor | Create draft course |
-| PATCH | `/instructor/courses/:id` | Owner/admin | Update owned course |
-| POST | `/instructor/courses/:id/publish` | Owner/admin | Publish after validation |
+| GET | /health | Public | Runtime and service health |
+| GET | /catalog | Public | Published courses with pagination/filtering |
+| GET | /catalog/:slug | Public | Published course and ordered lessons |
+| POST | /auth/register | Public | Register learner |
+| POST | /auth/login | Public | Create session |
+| POST | /auth/logout | Learner | Revoke current session |
+| GET | /learners/me | Learner | Current profile |
+| GET | /learners/me/enrollments | Learner | Enrolled courses and progress |
+| PUT | /learners/me/progress/:lessonId | Learner | Update own lesson progress |
+| POST | /instructor/courses | Instructor | Create draft course |
+| PATCH | /instructor/courses/:id | Owner/admin | Update owned course |
+| POST | /instructor/courses/:id/publish | Owner/admin | Publish after validation |
+| POST | /catalog/:slug/reviews | Enrolled learner | Create or update course review |
 
-These are contracts, not implemented endpoints.
+These routes are contracts, not implemented endpoints.
 
 ## Runtime milestones
 
-1. Extend SUPY with function parameters and module imports.
-2. Define a stable C++ host ABI for HTTP request/response, JSON, SQLite prepared statements, clock, and secure random.
-3. Implement an HTTP adapter that invokes SUPY domain handlers; keep SQL parameterized.
-4. Add migrations and repository functions, then auth/session handling.
-5. Add integration tests that launch the real SUPY runtime and exercise each route.
-6. Deploy the SUPY runtime on a host that supports its compiled target. Vercel's current static deployment does not execute this SUPY service.
+1. Complete SUPY function parameters and module imports.
+2. Define the C++ host ABI for HTTP request/response, JSON, SQLite prepared statements, clock, cryptographic random, and password hashing.
+3. Implement an HTTP adapter that invokes SUPY handlers; SQL must be parameterized.
+4. Add repository functions, authentication/session lifecycle, and authorization checks.
+5. Run integration tests against the compiled SUPY runtime.
+6. Deploy the SUPY service on a host that supports its compiled target.
 
-## Security gates
+## Security requirements
 
-- Store only strong password hashes (Argon2id or another vetted algorithm), never plaintext.
+- Use a vetted password hash such as Argon2id; never store plaintext passwords.
+- Store only hashes of session and password-reset tokens.
+- Enforce token expiry and one-time reset-token consumption.
 - Use parameterized SQL exclusively.
 - Enforce role and resource ownership on every instructor endpoint.
-- Rate-limit registration/login; normalize email; return generic login failures.
-- Use HTTPS-only, HttpOnly, Secure, SameSite cookies for browser sessions and CSRF protection for cookie-authenticated writes.
+- Rate-limit registration/login and return generic login failures.
+- Use HTTPS-only, HttpOnly, Secure, SameSite cookies and CSRF protection for cookie-authenticated writes.
 - Validate upload MIME, size, ownership, and storage permissions server-side.
-- Keep signing keys and storage credentials out of Git and frontend bundles.
-- Add audit events for instructor/admin changes and session revocation.
-
-## Local schema check
-
-The SQL migration creates tables and indexes only; it does not create an HTTP server or make the API live.
+- Keep secrets out of Git and frontend bundles.
+- Record sensitive instructor/admin changes in audit_events.
