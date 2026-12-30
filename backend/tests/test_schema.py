@@ -46,8 +46,9 @@ class BackendSchemaTests(unittest.TestCase):
 
     def test_audit_survives_actor_removal(self):
         self.seed()
-        self.db.execute("INSERT INTO audit_events(id,actor_user_id,action,resource_type) VALUES('event','teacher','course.publish','course')")
-        self.db.execute("DELETE FROM users WHERE id='teacher'")
+        self.db.execute("INSERT INTO users(id,full_name,email,password_hash) VALUES('auditor','Auditor','a@test.invalid','hash')")
+        self.db.execute("INSERT INTO audit_events(id,actor_user_id,action,resource_type) VALUES('event','auditor','user.test','user')")
+        self.db.execute("DELETE FROM users WHERE id='auditor'")
         self.assertIsNone(self.db.execute("SELECT actor_user_id FROM audit_events WHERE id='event'").fetchone()[0])
 
     def test_draft_course_cannot_be_enrolled(self):
