@@ -1,52 +1,56 @@
-# SUPY Learn API Contract
+# SUPY Learn API & Backend Foundation
 
-This contract defines the intended boundary between the HTML/CSS/JavaScript frontend and the SUPY backend.
+## Status
 
-## Current implementation boundary
+This repository now contains a relational SQLite schema and a SUPY domain module scaffold. **The API is not live yet.** No registration, login, course upload, or learner data endpoint is deployed. The production Vercel target currently serves the static frontend only.
 
-The SUPY language bootstrap currently supports basic typed values, expressions, conditionals, loops, and zero-argument functions. It does **not** yet implement HTTP/network APIs, filesystem/process APIs, imports, SQL execution, or function parameters.
+The intended production backend remains SUPY. Do not silently substitute a Node/Python service and label it SUPY.
 
-Therefore:
-- `catalog.supy` contains real SUPY domain constants and zero-argument accessors that fit the implemented language subset.
-- This repository does not claim to run an HTTP server or persist course data yet.
-- The routes below are a forward-compatible API contract, not live endpoints.
-- Do not replace the SUPY domain backend with a Node/Python backend and describe it as SUPY.
+## Data model
 
-## Planned routes
+The initial SQLite migration defines users with learner/instructor/admin roles, categories, instructor-owned courses, ordered lessons, enrollments, lesson progress, and revocable sessions. Session tokens are stored as hashes, never raw tokens. Prices are integer minor units (for EGP, piastres).
 
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/api/v1/health` | Backend health and runtime version |
-| GET | `/api/v1/catalog` | Public course catalog |
-| GET | `/api/v1/catalog/:id` | Course details |
-| POST | `/api/v1/auth/register` | Create learner account |
-| POST | `/api/v1/auth/login` | Start learner session |
-| GET | `/api/v1/learners/me` | Current learner profile |
-| GET | `/api/v1/news` | Latest platform news |
+## Planned HTTP API
 
-## Example catalog response
+All endpoints are versioned under `/api/v1`.
 
-```json
-{
-  "platform": "SUPY Learn",
-  "tracks": [
-    { "id": "continuing-education", "title": "Continuing Education" },
-    { "id": "degree-programs", "title": "Degree Programs" }
-  ],
-  "courses": []
-}
-```
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/health` | Public | Runtime and service health |
+| GET | `/catalog` | Public | Published courses with pagination/filtering |
+| GET | `/catalog/:slug` | Public | Published course and ordered lessons |
+| POST | `/auth/register` | Public | Register learner |
+| POST | `/auth/login` | Public | Create session |
+| POST | `/auth/logout` | Learner | Revoke current session |
+| GET | `/learners/me` | Learner | Current profile |
+| GET | `/learners/me/enrollments` | Learner | Enrolled courses and progress |
+| PUT | `/learners/me/progress/:lessonId` | Learner | Update own lesson progress |
+| POST | `/instructor/courses` | Instructor | Create draft course |
+| PATCH | `/instructor/courses/:id` | Owner/admin | Update owned course |
+| POST | `/instructor/courses/:id/publish` | Owner/admin | Publish after validation |
 
-## Security requirements before production
+These are contracts, not implemented endpoints.
 
-- Hash passwords with a modern password-hashing algorithm; never store plaintext passwords.
-- Validate and normalize all input on the server.
-- Use parameterized database queries.
-- Keep session secrets and signing keys in environment variables.
-- Apply authorization checks to learner and instructor resources.
-- Add rate limiting, CSRF protection where cookie sessions are used, and audit logging.
-- Never put private keys or service credentials in frontend JavaScript.
+## Runtime milestones
 
-## Next runtime milestone
+1. Extend SUPY with function parameters and module imports.
+2. Define a stable C++ host ABI for HTTP request/response, JSON, SQLite prepared statements, clock, and secure random.
+3. Implement an HTTP adapter that invokes SUPY domain handlers; keep SQL parameterized.
+4. Add migrations and repository functions, then auth/session handling.
+5. Add integration tests that launch the real SUPY runtime and exercise each route.
+6. Deploy the SUPY runtime on a host that supports its compiled target. Vercel's current static deployment does not execute this SUPY service.
 
-Implement SUPY function parameters, module imports, a stable C++ host interface, then an HTTP adapter and SQLite driver. Add integration tests that launch the SUPY runtime and exercise the routes before enabling login or learner data in the UI.
+## Security gates
+
+- Store only strong password hashes (Argon2id or another vetted algorithm), never plaintext.
+- Use parameterized SQL exclusively.
+- Enforce role and resource ownership on every instructor endpoint.
+- Rate-limit registration/login; normalize email; return generic login failures.
+- Use HTTPS-only, HttpOnly, Secure, SameSite cookies for browser sessions and CSRF protection for cookie-authenticated writes.
+- Validate upload MIME, size, ownership, and storage permissions server-side.
+- Keep signing keys and storage credentials out of Git and frontend bundles.
+- Add audit events for instructor/admin changes and session revocation.
+
+## Local schema check
+
+The SQL migration creates tables and indexes only; it does not create an HTTP server or make the API live.

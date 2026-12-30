@@ -1,69 +1,52 @@
 # SUPY Learn
 
-**An institutional learning platform powered by a web frontend and the SUPY language backend.**
+A modern Arabic learning platform with an emerald falcon identity, a responsive RTL frontend, and a SUPY-first backend foundation.
 
-[![Frontend](https://img.shields.io/badge/Frontend-HTML%20%2F%20CSS%20%2F%20JS-2563eb)](#) [![Backend](https://img.shields.io/badge/Backend-SUPY-10263d)](backend/API-CONTRACT.md) [![Status](https://img.shields.io/badge/Status-Foundation%20build-orange)](#current-backend-status) [![License](https://img.shields.io/badge/License-TBD-lightgrey)](#)
+[![Frontend](https://img.shields.io/badge/Frontend-HTML%20%2F%20CSS%20%2F%20JS-13875a)](#) [![Domain](https://img.shields.io/badge/Domain-SUPY-0b5c3d)](backend/supy/catalog.supy) [![Database](https://img.shields.io/badge/Schema-SQLite-2f855a)](backend/migrations/001_initial_schema.sql) [![Status](https://img.shields.io/badge/API-Not%20live%20yet-orange)](backend/API-CONTRACT.md)
 
-## Vision
+## Brand and interface
 
-SUPY Learn makes course discovery clear and accessible through a calm, modern institutional interface.
+- Uses the SUPY Learn falcon-inspired mark as the main brand asset and favicon.
+- Arabic-first RTL layout, Cairo typography, responsive navigation, and learning pathways.
+- Emerald, deep forest, and warm neutral palette.
+- Accessibility basics: skip link, semantic sections, reduced-motion support, and mobile navigation state.
 
-## Interface
+## Stack
 
-- Responsive institutional navigation with About, Programs, News, Contact, and Login.
-- Hero section with a clear message and two independent learning tracks.
-- Three key platform statistics.
-- Three editorial news cards with category, date, summary, and read-more link.
-- Multi-column institutional footer with academic services and quality commitment.
-- Accessible mobile navigation and reduced-motion support.
-
-## Technology
-
-| Layer | Technology |
+| Layer | Current state |
 |---|---|
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Backend domain logic | SUPY |
-| API boundary | Documented REST contract |
-| Persistence | Planned SQLite adapter after SUPY runtime support |
+| Frontend | HTML5, CSS3, Vanilla JavaScript — deployed |
+| SUPY domain | SUPY source scaffold — not yet an HTTP service |
+| Database | SQLite schema migration — defined, not connected |
+| HTTP API | Versioned contract — planned, not live |
+| Hosting | Vercel serves the static frontend |
 
-## Run the frontend
+## Backend foundation
 
-Open `index.html` in a browser, or serve this directory with any static file host.
+The initial schema models users/roles, categories, courses, lessons, enrollments, lesson progress, and revocable sessions. See [backend/API-CONTRACT.md](backend/API-CONTRACT.md) for endpoint contracts and runtime milestones.
 
-## Current backend status
+**Honest deployment boundary:** login, course publishing, enrollments, and progress tracking are not operational until the SUPY runtime has function parameters/imports, a host ABI, HTTP adapter, SQLite driver, and integration tests. No fake demo endpoints are presented as working backend functionality.
 
-The SUPY catalog domain scaffold uses only language features documented in the current SUPY bootstrap specification. The language does not yet support HTTP, database drivers, filesystem access, imports, or parameterized functions. For that reason, API routes are documented but not represented as live services. See [backend/API-CONTRACT.md](backend/API-CONTRACT.md).
+## Run frontend
+
+Open `index.html` or serve the repository root with a static web server.
 
 ## Project structure
 
 ```
 .
+├── assets/
+│   └── supy-learn-logo.svg
+├── backend/
+│   ├── migrations/
+│   │   └── 001_initial_schema.sql
+│   ├── supy/
+│   │   └── catalog.supy
+│   └── API-CONTRACT.md
 ├── index.html
 ├── styles.css
 ├── app.js
-├── backend/
-│   ├── catalog.supy
-│   └── API-CONTRACT.md
 └── README.md
 ```
 
-## Roadmap
-
-- [x] Institutional responsive landing page
-- [x] Continuing education and degree program tracks
-- [x] Statistics and latest news grid
-- [x] Academic footer and accessibility basics
-- [x] SUPY domain logic foundation
-- [x] API contract and production security requirements
-- [ ] SUPY function parameters and module imports
-- [ ] SUPY HTTP server adapter
-- [ ] SUPY SQLite driver and course persistence
-- [ ] Authentication, learner dashboard, and course enrollment
-- [ ] End-to-end tests against the SUPY runtime
-
-## Content note
-
-The statistics and news stories in the landing page are illustrative starter content, not verified institutional metrics or official announcements. Replace them with real platform data before public launch.
-
----
 Built for the SUPY ecosystem.
