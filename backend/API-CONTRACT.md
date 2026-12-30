@@ -61,3 +61,8 @@ These routes are contracts, not implemented endpoints.
 - Validate upload MIME, size, ownership, and storage permissions server-side.
 - Keep secrets out of Git and frontend bundles.
 - Record sensitive instructor/admin changes in audit_events.
+
+
+## Machine-readable contract
+
+The OpenAPI 3.1 description is maintained in [`openapi.yaml`](./openapi.yaml). It specifies request/response shapes, role boundaries, cookie-session authentication, pagination, and expected error responses. The server URL is intentionally a placeholder until the SUPY HTTP runtime is deployed. The YAML is a contract, not a running API.
