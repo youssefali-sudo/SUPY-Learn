@@ -14,7 +14,7 @@ The SQLite schema and SUPY domain source scaffold are versioned in this reposito
 - audit_events: actor/action/resource trail; actor deletion preserves the event with a null actor.
 - password_reset_tokens: unique token hashes with expiry and consumption timestamps; raw reset tokens must never be stored.
 
-Apply migrations in ascending order: `001_initial_schema.sql`, `002_learning_operations.sql`, then `003_access_integrity.sql`. The third migration blocks enrollment in unpublished courses, requires an active enrollment for lesson progress writes, and checks enrollment again when a review is edited.
+Apply migrations in ascending order: `001_initial_schema.sql`, `002_learning_operations.sql`, then `003_access_integrity.sql`, and `004_learner_state_guardrails.sql`. The third migration blocks enrollment in unpublished courses, requires an active enrollment for lesson progress writes, and checks enrollment again when a review is edited. The fourth migration blocks enrollment by suspended/non-learner accounts, blocks reactivation against draft courses, and re-checks access on progress updates.
 
 Run schema tests from repository root: python -m unittest discover -s backend/tests -v
 

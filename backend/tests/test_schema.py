@@ -73,5 +73,30 @@ class BackendSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE course_reviews SET rating=5 WHERE id='review'")
 
+
+    def test_instructor_cannot_enroll_as_learner(self):
+        self.seed()
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO enrollments(id,learner_id,course_id) VALUES('teacher-enrol','teacher','course')")
+
+    def test_suspended_learner_cannot_enroll(self):
+        self.seed()
+        self.db.execute("UPDATE users SET status='suspended' WHERE id='other'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO enrollments(id,learner_id,course_id) VALUES('suspended-enrol','other','course')")
+
+    def test_progress_update_blocked_after_revocation(self):
+        self.seed()
+        self.db.execute("INSERT INTO lesson_progress(learner_id,lesson_id,watched_seconds) VALUES('learner','lesson',10)")
+        self.db.execute("UPDATE enrollments SET status='revoked' WHERE id='enrol'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE lesson_progress SET watched_seconds=20 WHERE learner_id='learner' AND lesson_id='lesson'")
+
+    def test_reactivation_blocked_for_draft_course(self):
+        self.seed()
+        self.db.execute("UPDATE courses SET visibility='draft' WHERE id='course'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE enrollments SET status='active' WHERE id='enrol'")
+
 if __name__ == "__main__":
     unittest.main()
