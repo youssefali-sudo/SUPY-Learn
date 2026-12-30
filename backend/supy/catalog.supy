@@ -1,0 +1,36 @@
+# SUPY Learn catalog domain logic.
+# Compatible with the currently implemented SUPY bootstrap subset.
+# HTTP, database drivers, imports, and function parameters are not implemented yet.
+
+let platform_name = "SUPY Learn"
+let platform_tagline = "Practical learning. Clear pathways."
+let continuing_education = "Continuing Education"
+let degree_programs = "Degree Programs"
+let catalog_status = "catalog-scaffold"
+
+fn platform_name_value() {
+    return platform_name
+}
+
+fn platform_tagline_value() {
+    return platform_tagline
+}
+
+fn continuing_education_value() {
+    return continuing_education
+}
+
+fn degree_programs_value() {
+    return degree_programs
+}
+
+fn catalog_status_value() {
+    return catalog_status
+}
+
+say("SUPY Learn domain module loaded.")
+say(platform_name_value())
+say(platform_tagline_value())
+say(continuing_education_value())
+say(degree_programs_value())
+say(catalog_status_value())
