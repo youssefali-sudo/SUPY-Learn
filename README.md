@@ -15,8 +15,8 @@ An Arabic-first learning platform with a modern emerald falcon identity and a SU
 | Layer | Status |
 |---|---|
 | Static frontend | Deployed on Vercel |
-| SQLite schema | Three migrations with enrollment/progress integrity rules |
-| Schema tests | 8 Python unittest cases |
+| SQLite schema | Four migrations with learner-state and progress guardrails |
+| Schema tests | 12 Python unittest cases |
 | SUPY domain module | Bootstrap-compatible source scaffold |
 | HTTP API | Contract only; not live |
 | Authentication and course operations | Not live |
