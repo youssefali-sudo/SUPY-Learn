@@ -18,7 +18,7 @@ An Arabic-first learning platform with a modern emerald falcon identity and a SU
 | SQLite schema | Four migrations with learner-state and progress guardrails |
 | Schema tests | 12 Python unittest cases |
 | SUPY domain module | Bootstrap-compatible source scaffold |
-| HTTP API | Contract only; not live |
+| HTTP API | OpenAPI 3.1 contract; service not live |
 | Authentication and course operations | Not live |
 
 The database includes users/roles, categories, courses, lessons, enrollments, progress, sessions, course reviews, audit events, and password-reset token hashes. Reviews are restricted to enrolled learners by a database trigger. Reset tokens are represented by unique hashes, not raw tokens.

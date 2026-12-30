@@ -1,0 +1,293 @@
+openapi: 3.1.0
+info:
+  title: SUPY Learn API
+  version: 0.5.0
+  description: >
+    Versioned API contract for the SUPY Learn platform. This document describes
+    intended endpoints; it does not mean the HTTP service is currently deployed.
+servers:
+  - url: https://api.example.invalid/api/v1
+    description: Placeholder until a SUPY HTTP runtime is deployed.
+tags:
+  - name: System
+  - name: Catalog
+  - name: Authentication
+  - name: Learner
+  - name: Instructor
+security:
+  - sessionCookie: []
+paths:
+  /health:
+    get:
+      tags: [System]
+      security: []
+      summary: Runtime health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version]
+                properties:
+                  status: { type: string, const: ok }
+                  version: { type: string }
+  /catalog:
+    get:
+      tags: [Catalog]
+      security: []
+      summary: Browse published courses
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 120 }
+        - in: query
+          name: category
+          schema: { type: string, maxLength: 80 }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: Paginated published courses
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, limit, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CourseSummary' }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  total: { type: integer }
+  /catalog/{slug}:
+    get:
+      tags: [Catalog]
+      security: []
+      summary: Get a published course and its lessons
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 140 }
+      responses:
+        '200':
+          description: Course details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /auth/register:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Register a learner account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, password]
+              properties:
+                fullName: { type: string, minLength: 2, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 12, maxLength: 128, writeOnly: true }
+      responses:
+        '201': { description: Account created; no password is returned }
+        '409': { description: Email already registered }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/login:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Authenticate and create a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 1, maxLength: 128, writeOnly: true }
+      responses:
+        '200':
+          description: Session created; server sets a secure HttpOnly cookie
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+        '401': { description: Invalid credentials }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      responses:
+        '204': { description: Session revoked }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /learners/me:
+    get:
+      tags: [Learner]
+      responses:
+        '200':
+          description: Current learner profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearnerProfile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /learners/me/enrollments:
+    get:
+      tags: [Learner]
+      responses:
+        '200':
+          description: Current learner enrollments and progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Enrollment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /learners/me/progress/{lessonId}:
+    put:
+      tags: [Learner]
+      summary: Update progress for an enrolled lesson
+      parameters:
+        - in: path
+          name: lessonId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [watchedSeconds]
+              properties:
+                watchedSeconds: { type: integer, minimum: 0 }
+                completed: { type: boolean, default: false }
+      responses:
+        '200': { description: Progress saved }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active enrollment required }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /instructor/courses:
+    post:
+      tags: [Instructor]
+      summary: Create a draft course
+      responses:
+        '201': { description: Draft created }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Instructor role required }
+  /instructor/courses/{courseId}:
+    patch:
+      tags: [Instructor]
+      summary: Update a course owned by the instructor
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Course updated }
+        '403': { description: Owner or admin permission required }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /instructor/courses/{courseId}/publish:
+    post:
+      tags: [Instructor]
+      summary: Publish a validated course
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Course published }
+        '403': { description: Owner or admin permission required }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /catalog/{slug}/reviews:
+    post:
+      tags: [Catalog]
+      summary: Submit or update a review as an enrolled learner
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                body: { type: string, maxLength: 2000 }
+      responses:
+        '201': { description: Review saved }
+        '403': { description: Enrollment required }
+        '422': { $ref: '#/components/responses/ValidationError' }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: supy_session
+  schemas:
+    CourseSummary:
+      type: object
+      required: [id, title, slug]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        slug: { type: string }
+        description: { type: [string, 'null'] }
+        category: { type: [string, 'null'] }
+        lessonCount: { type: integer, minimum: 0 }
+    CourseDetail:
+      allOf:
+        - $ref: '#/components/schemas/CourseSummary'
+        - type: object
+          properties:
+            lessons:
+              type: array
+              items:
+                type: object
+                required: [id, title, position]
+                properties:
+                  id: { type: string }
+                  title: { type: string }
+                  position: { type: integer, minimum: 0 }
+    LearnerProfile:
+      type: object
+      required: [id, fullName, email, role]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, const: learner }
+    Enrollment:
+      type: object
+      required: [courseId, status, progressPercent]
+      properties:
+        courseId: { type: string }
+        status: { type: string, enum: [active, completed, revoked] }
+        progressPercent: { type: number, minimum: 0, maximum: 100 }
+  responses:
+    Unauthorized:
+      description: Authentication required
+    NotFound:
+      description: Resource not found
+    ValidationError:
+      description: Request validation failed
+    RateLimited:
+      description: Too many requests; retry later
