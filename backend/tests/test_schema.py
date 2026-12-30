@@ -97,5 +97,6 @@ class BackendSchemaTests(unittest.TestCase):
         self.db.execute("UPDATE courses SET visibility='draft' WHERE id='course'")
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE enrollments SET status='active' WHERE id='enrol'")
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
